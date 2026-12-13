@@ -1,117 +1,89 @@
-# groundwork
+# Groundwork
 
-Una skill para [Claude Code](https://claude.com/claude-code) que arranca proyectos de software con la base
-bien puesta desde el primer commit. Claude trabaja como arquitecto senior: pregunta lo necesario,
-recomienda con su porqué y deja sembrado el stack, la calidad automática, la seguridad y la
-documentación, para que cualquier persona o agente pueda continuar el proyecto.
+**Español** · [English](README.en.md)
 
-La skill está en español (de Colombia, por defecto). [English summary below](#english-summary).
+Groundwork es una [skill de Claude Code](skills/groundwork/SKILL.md) para decidir qué construir primero y preparar un repositorio donde el equipo pueda probarlo. La conversación parte de los usuarios, las restricciones y el riesgo. El resultado incluye una ficha de alcance, decisiones de arquitectura, pruebas, reglas de Git y flujos de integración continua (CI).
 
-## Qué deja en cada proyecto
+## Pruébala con un proyecto
 
-| Área | Qué queda |
-|---|---|
-| Decisiones | Cuestionario corto, ficha del proyecto revisada como arquitecto y ADR-0001 con lo irreversible |
-| Stack | Versiones exactas y probadas juntas: Next.js 16 + Supabase en monorepo pnpm con Turborepo, Flutter 3.50, Astro, Python con uv |
-| Calidad | Formato, lint, tipos, reglas de capas (dependency-cruiser), pruebas y CI con un solo comando `check` |
-| Seguridad | Modelo de amenazas, gancho de commit con gitleaks, CI de seguridad (gitleaks, OSV-Scanner, Semgrep), acciones fijadas por SHA, Dependabot con espera de 14 días, RLS con pruebas pgTAP y una puerta antes de producción |
-| Documentación | README, `CLAUDE.md` para agentes, guía de calidad, glosario, seguridad del proyecto y preguntas abiertas |
-| Funcionalidades | Un ciclo para cada una: spec → aclarar → plan → tareas → revisión cruzada → implementar → verificar contra la spec |
+```text
+/groundwork:groundwork
+Necesito una app de reservas para dos sedes. Recepción debe poder ocupar
+el último cupo sin duplicarlo. Los pagos quedan para después. Tenemos
+tres semanas y dos personas. Propón el alcance y el stack antes de crear archivos.
+```
 
-Tipos de proyecto: aplicación web, plataforma con varios productos (landing, web app, app móvil y base),
-app móvil y script o ETL en Python.
+En este ejemplo, el primer criterio de aceptación puede ser que dos solicitudes simultáneas por el último cupo produzcan una reserva y un rechazo. La ficha identifica quién lo acepta. El registro de decisión de arquitectura (ADR) explica dónde se garantiza la exclusión. Una prueba de integración comprueba el resultado y CI la ejecuta en cada propuesta de cambio.
+
+Puedes pedir solo el diseño. Al autorizar la creación, la skill trabaja en un destino nuevo o vacío. La publicación, los recursos remotos y el despliegue requieren autorización aparte.
 
 ## Instalación
 
-**Como plugin** (recomendado; se actualiza con `/plugin`):
+En Claude Code, instala el plugin y usa `/groundwork:groundwork`.
 
 ```text
 /plugin marketplace add JacoboJacome/groundwork
 /plugin install groundwork@groundwork
 ```
 
-**A mano:**
+Para la instalación manual, ejecuta lo siguiente en Bash si todavía no existe la carpeta de la skill. Invócala con `/groundwork`.
 
 ```bash
 git clone https://github.com/JacoboJacome/groundwork.git
-cp -r groundwork/skills/groundwork ~/.claude/skills/groundwork
+mkdir -p ~/.claude/skills
+cp -R groundwork/skills/groundwork ~/.claude/skills/
 ```
 
-### Requisitos
+Necesitas Git, Bash (incluido en Git para Windows) y Python 3.12 o posterior. El generador usa la biblioteca estándar. Los commits requieren [Gitleaks](https://github.com/gitleaks/gitleaks) o Docker operativo. Si ninguno funciona, el gancho bloquea el commit.
 
-- Claude Code, git y Python 3.12 o más reciente (el script de siembra solo usa la librería estándar).
-- [gitleaks](https://github.com/gitleaks/gitleaks) para el gancho de commit: `winget install Gitleaks.Gitleaks`
-  en Windows o `brew install gitleaks` en macOS. Sin gitleaks, el gancho usa Docker si está encendido.
-- Según el proyecto: Node 24 y pnpm 11 (web), Flutter 3.50 (móvil), [uv](https://docs.astral.sh/uv/) (Python).
+El [perfil](skills/groundwork/assets/perfil.ejemplo.md) es opcional. Copia el ejemplo a `~/.claude/groundwork/perfil.md` para guardar autor, carpeta, idioma, región y preferencias. La guía y las plantillas están en español. No incluyas secretos.
 
-Está probada en Windows. En macOS y Linux funciona igual, salvo `check.ps1` de los proyectos móviles, que
-necesita PowerShell 7 (`pwsh`).
+## Qué queda en el proyecto
 
-## Tu perfil
+| Área | Decisión y evidencia |
+|---|---|
+| [Alcance](skills/groundwork/references/cuestionario.md) | La ficha identifica responsables, primer hito, exclusiones, supuestos y criterios medibles con pruebas de éxito y rechazo. |
+| [Stack](skills/groundwork/references/stacks.md) | Se comparan alternativas por restricciones, coste de operación y compatibilidad. Se registran versiones y se comprueba la instalación con el lockfile. |
+| [Arquitectura](skills/groundwork/references/arquitecto.md) | El ADR-0001 registra el flujo de datos, contratos, límites entre componentes, alternativas descartadas y recuperación ante fallos. |
+| [Commits](skills/groundwork/references/convenciones.md) | Se acuerdan ramas, revisión y coautoría. Un cambio lógico por commit. El gancho valida el formato, por ejemplo `fix(reservas): impedir duplicados (RF-001)`. |
+| [Seguridad](skills/groundwork/references/seguridad.md) | Cada amenaza prioritaria se vincula con un control y una prueba. Se documentan datos, permisos, inventario sin valores y respuesta a incidentes. |
+| [CI](skills/groundwork/references/estandar.md) | GitHub Actions revisa calidad en PR y push a `main` y `stage`. El flujo de seguridad añade revisión semanal con Gitleaks, OSV-Scanner y Semgrep. Dependabot propone actualizaciones. |
 
-Copia [`skills/groundwork/assets/perfil.ejemplo.md`](skills/groundwork/assets/perfil.ejemplo.md) a
-`~/.claude/groundwork/perfil.md` y llénalo: autor, carpeta de proyectos, identificador de apps móviles,
-país y ley de datos, idioma, zona horaria, tus proyectos de referencia y tus reglas propias. Si no lo
-tienes, la skill te pregunta esos datos la primera vez. El perfil vive fuera de la skill para que una
-actualización no lo borre.
+La documentación vive en `docs/`. Para contexto privado, `--contexto` coloca la documentación en una carpeta hermana del repositorio y `CLAUDE.md` en el directorio padre. Mantén ese directorio fuera de otros repositorios. En cada clon activa los ganchos con `git config core.hooksPath .githooks`.
 
-## Uso
+## Bases disponibles
 
-Pídelo con tus palabras: «quiero arrancar una app para gestionar reservas», «empecemos un proyecto
-nuevo», «siembra un script que lea estos Excel». También puedes invocarla directo con `/groundwork`
-(`/groundwork:groundwork` si la instalaste como plugin).
+| `--tipo` | Qué prepara el generador | Qué completa el agente |
+|---|---|---|
+| `web` | Workspace pnpm y Turbo, paquetes TypeScript, reglas de capas y CI. Referencia inicial de Node 24 y pnpm 11. | Crea las apps elegidas, instala dependencias y ejecuta `pnpm check` y `pnpm build`. Para Next añade Playwright y axe. Con Supabase añade migraciones, RLS y pruebas pgTAP. |
+| `movil` | Análisis, `check.ps1`, exclusiones y CI sobre un proyecto recién creado con Flutter 3.50. | Alinea el SDK y el lockfile, adapta la app y ejecuta `./check.ps1` con PowerShell o los comandos de CI. |
+| `script` | Paquete Python, CLI, prueba de humo, configuración de uv y `check.py`. | Implementa la primera validación, genera `uv.lock` con `uv sync` y ejecuta `python check.py` para Ruff, mypy y pytest. |
 
-La skill sigue nueve pasos: cuestionario y ficha, repositorio, plantillas, stack con versiones exactas,
-la aplicación, calidad en verde, contexto, verificación con primer commit y entrega. Nunca crea repos
-remotos, proyectos en la nube ni despliega sin tu confirmación.
+Una plataforma combina bases. Astro, Expo y API Node requieren [adaptar el workspace](skills/groundwork/references/instalacion.md). El script no crea por sí solo una aplicación terminada.
 
-Después del arranque, cada funcionalidad sigue el ciclo de
-[`references/funcionalidades.md`](skills/groundwork/references/funcionalidades.md), y antes del primer
-dato real, la puerta de [`references/seguridad.md`](skills/groundwork/references/seguridad.md) (sección 9).
+## Cómo saber si está listo
 
-## Cómo está organizada
+1. El equipo puede demostrar el primer hito acordado y explicar los límites y riesgos pendientes.
+2. `sembrar.py --verificar` comprueba archivos requeridos, marcadores, ganchos en Git, disponibilidad del escáner y referencias de CI en los formatos de las plantillas. Ejecuta `python -I skills/groundwork/scripts/sembrar.py --help` para ver las opciones.
+3. Se reportan por separado los resultados locales, el commit y los trabajos remotos. Una verificación estructural correcta no acredita que GitHub Actions haya corrido.
+4. Antes de usar datos reales, revisa la sección 9 de la guía de seguridad. Para el siguiente hito sigue el [ciclo de funcionalidades](skills/groundwork/references/funcionalidades.md) desde la especificación hasta la verificación.
 
-```text
-skills/groundwork/
-├── SKILL.md                 # el paso a paso
-├── references/              # arquitecto, cuestionario, stacks, convenciones, estándar,
-│                            # calidad, funcionalidades y seguridad
-├── assets/plantillas/       # comun/, web/, movil/, script/
-├── assets/perfil.ejemplo.md
-└── scripts/sembrar.py       # copia las plantillas, llena los marcadores y verifica
+## Pruebas de Groundwork
+
+Desde la raíz del repositorio, con Python 3.12 o posterior, Git y Bash disponibles, ejecuta la suite en un entorno de desarrollo.
+
+```bash
+python -m pip install PyYAML==6.0.2
+python -X utf8 -m unittest discover -s tests -v
 ```
 
-## Créditos
+Las pruebas generan proyectos temporales, analizan manifiestos y flujos, ejecutan la CLI de ejemplo y prueban los ganchos con Git. El trabajo de integración en Linux también instala la base Python y ejecuta su control de calidad y el gancho de secretos. Para cambiar versiones, comprueba además la instalación y las pruebas del stack afectado.
 
-- El ciclo de funcionalidades adapta ideas de [Spec Kit](https://github.com/github/spec-kit) (GitHub, MIT):
-  spec con historias priorizadas, aclaraciones acotadas, control del plan contra las reglas del proyecto,
-  tareas con criterio de terminado y verificación contra la spec.
-- La puerta antes de producción usa, si la tienes instalada, la skill
-  [security-audit](https://github.com/cloudflare/security-audit-skill) de Cloudflare (MIT). No viene
-  incluida aquí.
+## Créditos y licencia
 
-## Contribuir
+Groundwork tomó y adaptó partes de dos proyectos con licencia MIT.
 
-Issues y PR son bienvenidos. Si cambias una versión del stack, prueba la siembra completa con `check` en
-verde y actualiza la tabla de [`references/stacks.md`](skills/groundwork/references/stacks.md).
+- De **security-audit** de [Cloudflare](https://github.com/cloudflare/security-audit-skill) tomó el análisis de amenazas y fronteras de confianza, la revisión de flujos de riesgo y la verificación de hallazgos. Groundwork aplica esas ideas desde el diseño y antes de producción. [Licencia de Cloudflare](https://github.com/cloudflare/security-audit-skill/blob/main/LICENSE).
+- De **[Spec Kit](https://github.com/github/spec-kit) de GitHub** adaptó la secuencia de especificación, aclaración, plan, tareas y revisión cruzada, con trazabilidad entre requisitos y pruebas. [Licencia de GitHub](https://github.com/github/spec-kit/blob/main/LICENSE).
 
-## Licencia
-
-[MIT](LICENSE)
-
----
-
-## English summary
-
-**groundwork** is a Claude Code skill (in Spanish) that bootstraps new software projects the way a senior
-architect would. It asks a short questionnaire, writes a project brief, and seeds pinned stack versions
-(Next.js + Supabase monorepo, Flutter, Astro, Python/uv), automated quality checks, day-one security (a
-gitleaks pre-commit hook, CI with gitleaks, OSV-Scanner and Semgrep, SHA-pinned actions, a Dependabot
-cooldown, RLS with pgTAP tests), and documentation for humans and agents. After setup, every feature
-follows a spec → clarify → plan → tasks → analyze → implement → verify cycle adapted from GitHub's Spec
-Kit.
-
-Install with `/plugin marketplace add JacoboJacome/groundwork` and then
-`/plugin install groundwork@groundwork`, or copy `skills/groundwork` into `~/.claude/skills/`. Put your
-personal defaults (author, folders, locale, data-protection law) in `~/.claude/groundwork/perfil.md`,
-using `assets/perfil.ejemplo.md` as the template. MIT licensed.
+Ambas herramientas externas son opcionales. Groundwork se distribuye bajo la [licencia MIT](LICENSE).
