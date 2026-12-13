@@ -1,0 +1,56 @@
+name: Groundwork
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  templates:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - run: 'python -m pip install --only-binary=:all: PyYAML==6.0.2'
+      - run: python -X utf8 -m unittest discover -s tests -v
+
+  python-project:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Run the generated CLI, quality checks and staged secret scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/groundwork-demo"
+          git init -b main "$repo"
+          git -C "$repo" config core.hooksPath .githooks
+          python -I skills/groundwork/scripts/sembrar.py --tipo script --destino "$repo" \
+            --nombre ventas-dia --autor Groundwork --python 3.12 --descripcion "Fixture for CI"
+          cd "$repo"
+          uv sync
+          uv sync --locked
+          uv run --locked python -m ventas_dia --help
+          python check.py
+          git add -- src tests pyproject.toml check.py .gitleaks.toml
+          git add --chmod=+x .githooks/pre-commit .githooks/commit-msg
+          git hook run pre-commit
