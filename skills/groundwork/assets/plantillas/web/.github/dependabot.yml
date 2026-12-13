@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # Un PR semanal con parches y menores; las mayores llegan aparte. Espera 14 días desde la publicación
+  # (la misma regla de `minimumReleaseAge`); las alertas de seguridad no esperan.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: {{ZONA_HORARIA}}
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    groups:
+      menores-y-parches:
+        update-types: [minor, patch]
+    ignore:
+      # Los tipos de Node siguen a `.nvmrc`: su salto mayor se hace junto con el de Node.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+  # Acciones de CI fijadas por SHA: Dependabot sube el SHA y el comentario de versión.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      acciones:
+        patterns: ['*']

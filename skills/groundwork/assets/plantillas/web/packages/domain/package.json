@@ -1,0 +1,16 @@
+{
+  "name": "@{{SCOPE}}/domain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dominio: reglas y cálculos puros. TypeScript sin E/S; corre también en el navegador.",
+  "author": "{{AUTOR}}",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

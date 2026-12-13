@@ -1,0 +1,19 @@
+{
+  "name": "@{{SCOPE}}/application",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Casos de uso y puertos. Solo depende del dominio.",
+  "author": "{{AUTOR}}",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@{{SCOPE}}/domain": "workspace:*"
+  }
+}

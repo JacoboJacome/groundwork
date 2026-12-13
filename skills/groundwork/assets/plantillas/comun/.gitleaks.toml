@@ -1,0 +1,11 @@
+# Configuración de gitleaks: usa las reglas por defecto.
+# Un falso positivo se permite aquí, lo más acotado posible (una ruta o una regla) y con el porqué.
+# Nunca se permite un secreto real: ese se rota y se saca del código.
+
+[extend]
+useDefault = true
+
+# Ejemplo:
+# [[allowlists]]
+# description = "Llaves de demostración de Supabase local: son públicas y solo sirven en Docker local"
+# paths = ['''^supabase/seed\.sql$''']

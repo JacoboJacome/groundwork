@@ -1,0 +1,14 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Cadena de suministro (ver references/seguridad.md de la skill de arranque):
+# - Una versión recién publicada no se instala hasta tener 14 días (en minutos), la misma regla de
+#   «última estable con al menos dos semanas». Un parche de seguridad urgente se agrega a
+#   minimumReleaseAgeExclude como `paquete@versión`, con comentario, y se quita al cumplir los 14 días.
+# - trustPolicy bloquea una versión si su origen es menos confiable que el de las anteriores
+#   (p. ej. antes se publicaba desde CI con firma y ahora desde una cuenta personal).
+# - Los scripts de instalación de las dependencias no corren salvo los aprobados en allowBuilds
+#   (`pnpm approve-builds` los agrega aquí).
+minimumReleaseAge: 20160
+trustPolicy: no-downgrade

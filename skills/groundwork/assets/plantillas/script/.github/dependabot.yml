@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # Dependencias de Python (uv.lock): un PR semanal con parches y menores. Espera 14 días desde la
+  # publicación; las alertas de seguridad no esperan.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: {{ZONA_HORARIA}}
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    groups:
+      menores-y-parches:
+        update-types: [minor, patch]
+  # Acciones de CI fijadas por SHA: Dependabot sube el SHA y el comentario de versión.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+    groups:
+      acciones:
+        patterns: ['*']

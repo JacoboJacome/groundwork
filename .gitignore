@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+# El perfil de cada persona vive en ~/.claude/groundwork/, nunca aquí.
+perfil.md

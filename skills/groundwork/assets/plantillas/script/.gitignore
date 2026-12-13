@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Secretos y llaves: nunca se versionan
+.dev.vars*
+!.dev.vars.example
+.wrangler/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+credentials*.json
+service-account*.json
+
+# Datos del cliente: nunca se versionan
+*.xlsx
+*.xlsm
+*.csv
+datos/
+data/
+salidas/

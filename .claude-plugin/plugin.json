@@ -1,0 +1,13 @@
+{
+  "name": "groundwork",
+  "version": "1.0.0",
+  "description": "Arranca proyectos de software con base sólida desde el primer commit: arquitecto senior, stack con versiones fijas, calidad automática, seguridad desde el día uno y un ciclo spec → plan → tareas para cada funcionalidad. En español.",
+  "author": {
+    "name": "Jacobo Jacome",
+    "url": "https://github.com/JacoboJacome"
+  },
+  "homepage": "https://github.com/JacoboJacome/groundwork",
+  "repository": "https://github.com/JacoboJacome/groundwork",
+  "license": "MIT",
+  "keywords": ["scaffold", "bootstrap", "project-setup", "security", "nextjs", "supabase", "flutter", "spec-driven", "español"]
+}

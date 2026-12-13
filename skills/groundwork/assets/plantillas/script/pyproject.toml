@@ -1,0 +1,37 @@
+[project]
+name = "{{NOMBRE}}"
+version = "0.1.0"
+description = "{{DESCRIPCION}}"
+authors = [{ name = "{{AUTOR}}" }]
+requires-python = ">={{PYTHON}}"
+dependencies = []
+
+[project.scripts]
+{{NOMBRE}} = "{{PAQUETE}}.__main__:main"
+
+# Backend de uv: instala el paquete de src/ en el entorno para que `python -m {{PAQUETE}}` funcione.
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["ruff", "pytest", "mypy"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py{{PYTHON_CORTO}}"
+
+[tool.ruff.lint]
+# S: reglas de seguridad (bandit): subprocess con shell, pickle, yaml.load, contraseñas en el código…
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "PTH", "T20", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+# En pruebas, assert es lo esperado.
+"tests/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

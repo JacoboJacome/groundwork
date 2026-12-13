@@ -1,0 +1,49 @@
+name: Seguridad
+on:
+  push:
+    branches: [main, stage]
+  pull_request:
+  schedule:
+    - cron: '0 12 * * 1' # Lunes 12:00 UTC: atrapa vulnerabilidades nuevas aunque no haya cambios.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Imágenes fijadas por versión y digest. Para subirlas: commit propio `chore(deps): …` y actualizar
+# la tabla de herramientas de seguridad en stacks.md de la skill de arranque.
+env:
+  GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  OSV_SCANNER: ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
+  SEMGREP: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
+
+jobs:
+  secretos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Todo el historial: un secreto borrado sigue en los commits viejos.
+          persist-credentials: false
+      - name: Buscar secretos con gitleaks
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" "$GITLEAKS" git /repo --redact --no-banner
+
+  dependencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Lee pnpm-lock.yaml, pubspec.lock y uv.lock. Una excepción va en osv-scanner.toml con razón y fecha límite.
+      - name: Buscar vulnerabilidades conocidas con OSV-Scanner
+        run: docker run --rm -v "$PWD:/src" "$OSV_SCANNER" scan source --recursive /src
+
+  analisis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Reglas comunitarias, sin cuenta y sin enviar métricas. Un falso positivo: `// nosemgrep: <regla> — <porqué>`.
+      - name: Buscar patrones inseguros con Semgrep
+        run: docker run --rm -v "$PWD:/src" -w /src "$SEMGREP" semgrep scan --config p/default --error --metrics=off
