@@ -55,6 +55,6 @@ module.exports = {
     doNotFollow: { path: 'node_modules' },
     tsPreCompilationDeps: true,
     combinedDependencies: true,
-    exclude: { path: String.raw`(\.test\.tsx?$|/test/|\.next/)` },
+    exclude: { path: String.raw`(\.test\.tsx?$|/(test|e2e|node_modules|dist|build|\.next|\.turbo)/)` },
   },
 };

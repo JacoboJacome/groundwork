@@ -40,20 +40,33 @@ Las rutas que ve el usuario (URLs) van en español: `/informe`, `/tablero`, `/in
 
 ## Pruebas
 
-- El dominio se prueba con casos reales del negocio (valores de la hoja del cliente, por ejemplo), no con números inventados de cualquier forma.
+- El dominio se prueba con datos sintéticos que reproduzcan las reglas y límites del negocio.
 - Pruebas de integración contra la base local, nunca contra producción.
-- Al menos una prueba e2e de humo con axe desde el primer día; luego una por flujo crítico.
+- En web, prueba de humo con axe y una por flujo crítico. En una CLI cubre la salida esperada y el rechazo de entradas inválidas.
 - Una prueba que falla no se desactiva: se arregla, o se marca `skip` con la razón y un pendiente.
 
 ## Git
 
-- Ramas según la ficha: solo `main` (push con la migración aplicada primero), o `stage` con push directo y PR a `main` solo al aprobar.
+- Según la ficha, usa solo `main` o integra desde `stage` a `main` por PR revisado. Publicar, desplegar y migrar ambientes remotos requiere autorización.
 - Coautoría de Claude en commits y PR solo si la ficha lo dice; en proyectos de cliente, por defecto no.
-- `tipo(ámbito): descripción` en minúscula y sin punto final. Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `ci`. El ámbito va en español y corto (`captura`, `graficas`, `auth`).
+- `tipo(ámbito): descripción` en minúscula y sin punto final. Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `ci`. El ámbito es opcional, en español y corto (`captura`, `graficas`, `auth`).
 - Un cambio lógico por commit, con `check` en verde. Nada valioso se queda varios días sin confirmar.
 - Las versiones se suben en commits propios: `chore(deps): …`.
 - Si el cambio sale de una spec (`funcionalidades.md`), el mensaje cita lo que cubre: `feat(habilitacion): aprobar con 2FA (RF-002)`.
 - Nunca `--no-verify`: si el gancho de `.githooks/` bloquea, se arregla la causa.
+
+### Antes de integrar
+
+1. Agrupa una intención y sus pruebas. Separa los cambios de dependencias y evita mezclar refactors
+   ajenos. Ejemplos válidos — `chore: estructura inicial del proyecto`, `ci(web): ejecutar pruebas de humo`.
+2. Revisa las rutas preparadas y el diff permitido. Verifica el comando de calidad y el caso negativo.
+   `pre-commit` examina rutas y secretos. `commit-msg` comprueba tipo, ámbito opcional y descripción
+   sin punto final. El idioma, el alcance y el requisito se revisan al leer el diff.
+3. En el PR indica criterio, riesgo, evidencia y recuperación. Exige controles en verde y revisión
+   del dueño de los datos para cambios de permisos o migraciones. Cuando esté disponible configura
+   la protección de rama acordada y confirma los nombres de los trabajos requeridos.
+4. Para revertir, identifica el último estado verificado, revierte el cambio lógico y repite los
+   controles. Una migración aplicada requiere una estrategia de datos aparte, ensayada en pruebas.
 
 ## Interfaz
 

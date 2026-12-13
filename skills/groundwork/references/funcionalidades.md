@@ -124,7 +124,7 @@ Al terminar las tareas, con la spec, el plan y las tareas como **única fuente**
    citan lo que corrigen. **Nunca** se reescriben ni se renumeran las tareas anteriores.
 4. Se implementa y se vuelve a verificar hasta que el resultado sea «Convergió» (sin tareas nuevas).
 5. Cierre: si la funcionalidad está en la sección 5 de `seguridad.md`, revisión enfocada con
-   `security-audit` en modo guía antes de producción; y se actualizan glosario, catálogo de piezas
+   la sección 9 de `seguridad.md` antes de producción; y se actualizan glosario, catálogo de piezas
    compartidas, `docs/arquitectura/seguridad.md` y ADR si hubo decisiones nuevas.
 
 ## Cuando cambia lo pedido

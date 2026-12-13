@@ -25,8 +25,10 @@ jobs:
         with:
           fetch-depth: 0 # Todo el historial: un secreto borrado sigue en los commits viejos.
           persist-credentials: false
+      - name: Revisar rutas versionadas
+        run: bash .githooks/pre-commit --ci
       - name: Buscar secretos con gitleaks
-        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" "$GITLEAKS" git /repo --redact --no-banner
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" -w /repo "$GITLEAKS" git /repo --log-opts="--all" --redact --no-banner
 
   dependencias:
     runs-on: ubuntu-latest
@@ -36,7 +38,7 @@ jobs:
           persist-credentials: false
       # Lee pnpm-lock.yaml, pubspec.lock y uv.lock. Una excepción va en osv-scanner.toml con razón y fecha límite.
       - name: Buscar vulnerabilidades conocidas con OSV-Scanner
-        run: docker run --rm -v "$PWD:/src" "$OSV_SCANNER" scan source --recursive /src
+        run: docker run --rm -v "$PWD:/src:ro" "$OSV_SCANNER" scan source --recursive /src
 
   analisis:
     runs-on: ubuntu-latest
@@ -46,4 +48,4 @@ jobs:
           persist-credentials: false
       # Reglas comunitarias, sin cuenta y sin enviar métricas. Un falso positivo: `// nosemgrep: <regla> — <porqué>`.
       - name: Buscar patrones inseguros con Semgrep
-        run: docker run --rm -v "$PWD:/src" -w /src "$SEMGREP" semgrep scan --config p/default --error --metrics=off
+        run: docker run --rm -v "$PWD:/src:ro" -w /src "$SEMGREP" semgrep scan --config p/default --error --metrics=off

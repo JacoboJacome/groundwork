@@ -130,11 +130,11 @@ Complementan `calidad-codigo.md` (SOLID, reutilización, estándares) y `estanda
 
 Revisa la ficha como arquitecto y agrega a la sección «Decisiones del arquitecto»:
 
-1. **Las tres decisiones irreversibles** del proyecto y la recomendación para cada una. Van al
+1. **Hasta tres decisiones difíciles de revertir** del proyecto y la recomendación para cada una. Van al
    ADR-0001 (o a un ADR propio si son grandes).
-2. **Los tres riesgos principales** (técnicos, de plazo o del cliente) y cómo se reducen desde la
+2. **Hasta tres riesgos principales** (técnicos, de plazo o del cliente) y cómo se reducen desde la
    siembra: una prueba, una regla en CI o una pregunta al cliente.
-3. **Las tres amenazas principales** del modelo de amenazas (`seguridad.md`, sección 2): quién, por
+3. **Hasta tres amenazas principales** del modelo de amenazas (`seguridad.md`, sección 2): quién, por
    dónde y qué no puede pasar, con el control y la prueba que lo impiden.
 4. **Lo que queda fuera** a propósito, para que no se cuele después sin decidirlo.
 5. **Requisitos no funcionales** con cifra: capacidad en el pico, tiempo de respuesta aceptable,

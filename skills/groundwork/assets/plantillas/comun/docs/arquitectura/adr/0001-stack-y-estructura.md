@@ -1,6 +1,6 @@
 # ADR-0001: Stack y estructura del proyecto
 
-- **Estado:** aceptada ({{FECHA}})
+- **Estado:** {{ESTADO_ADR}} ({{FECHA}})
 - **Autor:** {{AUTOR}}
 
 ## Contexto
@@ -13,7 +13,7 @@ Se usa el stack estándar de tipo **{{TIPO}}**:
 
 {{STACK}}
 
-Las versiones quedan fijadas de forma exacta en el manifiesto y el lockfile del día de inicio. Para subirlas se hace un commit propio (`chore(deps): …`) con `check` en verde.
+Consulta el manifiesto, el archivo de versión del runtime y el lockfile del día de inicio. Para subirlas se hace un commit propio (`chore(deps): …`) con `check` en verde.
 
 ### Decisiones difíciles de cambiar
 
@@ -21,13 +21,27 @@ Las versiones quedan fijadas de forma exacta en el manifiesto y el lockfile del 
      Siempre que aplique: cómo se autentica la gente (y si el panel exige 2FA), quién puede leer y
      escribir cada dato (RLS), y en qué región y con qué proveedores viven los datos personales. -->
 
-| Decisión | Por qué | Costo |
+| Decisión y versión | Alternativa descartada | Por qué | Costo y cuándo revisar |
+|---|---|---|---|
+{{DECISIONES}}
+
+### Recorrido del primer hito
+
+{{ARQUITECTURA}}
+
+Indica dónde se valida la entrada, quién autoriza y qué ocurre si falla una dependencia.
+
+| Límite entre componentes | Contrato y dirección permitida | Prueba que detecta una ruptura |
 |---|---|---|
-| | | |
+{{CONTRATOS}}
+
+### Recuperación
+
+{{RECUPERACION}}
 
 ### Fuera de alcance a propósito
 
-<!-- Lo que se decidió no hacer todavía, para que no entre sin un ADR nuevo. -->
+{{EXCLUSIONES}}
 
 ## Consecuencias
 

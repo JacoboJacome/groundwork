@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint';
 
 /** La accesibilidad se trata como error, no como aviso. */
 export default tseslint.config(
-  { ignores: ['**/.next/**', '**/node_modules/**', '**/coverage/**', '**/next-env.d.ts'] },
+  { ignores: ['**/.next/**', '**/node_modules/**', '**/coverage/**', '**/next-env.d.ts', '**/.turbo/**', '**/dist/**', '**/playwright-report/**', '**/test-results/**'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

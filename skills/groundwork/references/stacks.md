@@ -5,7 +5,7 @@ Son los stacks probados de esta skill. Elegir otro necesita una razón escrita e
 ## Versiones probadas de las herramientas (web)
 
 Se probaron juntas y pasan `check` en proyectos reales y en la siembra de prueba de la skill (noviembre de 2026).
-Úsalas tal cual; para subir una, haz un commit aparte con `check` en verde y actualiza esta tabla.
+Confirma disponibilidad y compatibilidad antes de usarlas. Para subir una, haz un commit aparte con `check` en verde y registra la versión en el ADR.
 
 | Paquete | Versión | Nota |
 |---|---|---|
@@ -22,13 +22,13 @@ Se probaron juntas y pasan `check` en proyectos reales y en la siembra de prueba
 | dependency-cruiser | 18.7.2 | La 17 no lee TypeScript 6: con ella revisa 0 módulos sin avisar |
 | turbo | 2.11.11 | |
 | vitest | 4.1.12 | |
-| supabase (CLI) | 3.2.0 | `db push` va a la base local por defecto: contra un proyecto remoto, `--remote=<ref> --yes`, y basta el token (sin contraseña de la base) |
+| supabase (CLI) | 3.2.0 | Durante el arranque usa una base local. Documenta el entorno y la recuperación antes de cualquier migración remota. |
 | astro | 7.4.13 | Landing; con `@astrojs/check` 0.9.12 y, si hay páginas en servidor, `@astrojs/vercel` 11.0.20 |
 | tailwindcss / @tailwindcss/postcss | 4.3.3 | |
 | @playwright/test | 1.64.1 | |
 | @axe-core/playwright | 4.14.0 | |
 
-Las librerías del producto (Next, React, Supabase JS, zod, shadcn) van en la última estable del día, también fijadas de forma exacta.
+Las librerías del producto (Next, React, Supabase JS, zod, shadcn) van en la versión estable compatible con la espera acordada, también fijadas de forma exacta.
 
 ### Acciones de CI y herramientas de seguridad
 
@@ -90,7 +90,7 @@ Landing, web app, app móvil y base en un monorepo.
 
 ## Aplicación móvil
 
-- **Flutter 3.50 / Dart 3.14** (estable desde el 11-nov-2026), con `environment.sdk: ^3.14.0` en `pubspec.yaml` y `flutter-version: 3.50.x` en CI. Para subir de versión: un commit propio `chore(deps): …` con `check` en verde, y luego actualizar esta línea.
+- **Flutter 3.50 / Dart 3.14** (estable desde el 11-nov-2026), con `environment.sdk: ^3.14.0` en `pubspec.yaml` y `flutter-version: 3.50.0` en CI. Para subir de versión: un commit propio `chore(deps): …` con `check` en verde, y registrar el cambio en el ADR.
 - Desde 3.50, `package:flutter/material.dart` y `cupertino.dart` están obsoletos: en proyectos nuevos se usan los paquetes `material_ui` y `cupertino_ui` (`flutter pub add material_ui`). Los proyectos anteriores se migran con la guía oficial cuando suban a 3.50.
 - Estado con `flutter_riverpod` 3.
 - `flutter_lints`, `analysis_options.yaml` estricto.

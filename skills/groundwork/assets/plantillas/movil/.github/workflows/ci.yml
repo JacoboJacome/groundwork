@@ -17,12 +17,12 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
-          flutter-version: 3.50.x
+          flutter-version: 3.50.0
           cache: true
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - name: Formato
         run: dart format --output=none --set-exit-if-changed .
       - name: Análisis
-        run: flutter analyze --fatal-infos
+        run: flutter analyze --no-pub --fatal-infos
       - name: Pruebas
-        run: flutter test
+        run: flutter test --no-pub

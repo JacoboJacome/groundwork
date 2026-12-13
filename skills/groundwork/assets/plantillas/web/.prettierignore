@@ -3,3 +3,7 @@ node_modules
 dist
 coverage
 pnpm-lock.yaml
+.turbo
+playwright-report
+test-results
+docs/guias

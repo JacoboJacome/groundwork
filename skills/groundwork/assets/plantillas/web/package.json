@@ -14,7 +14,7 @@
     "typecheck": "turbo run typecheck",
     "lint": "eslint .",
     "test": "turbo run test",
-    "deps:check": "depcruise packages apps/web/src --config .dependency-cruiser.cjs",
+    "deps:check": "depcruise packages apps --config .dependency-cruiser.cjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm deps:check && pnpm test",

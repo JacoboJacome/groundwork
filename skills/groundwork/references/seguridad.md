@@ -7,7 +7,7 @@ riesgo y qué se revisa antes de salir a producción.
 
 Sale de la skill `security-audit` (de Cloudflare), que sirve para **auditar** código que ya existe. Aquí se
 usa al revés: sus clases de ataque se convierten en controles que se ponen antes de escribir el código.
-La skill no se modifica; se invoca como puerta antes de producción (sección 9).
+La revisión de la sección 9 se puede hacer con la guía local. El uso de la skill externa es opcional.
 
 ## 1. Principios
 
@@ -24,7 +24,7 @@ La skill no se modifica; se invoca como puerta antes de producción (sección 9)
 
 ## 2. Modelo de amenazas en quince minutos (paso 1 de la skill, bloque G del cuestionario)
 
-Se escribe en `docs/arquitectura/seguridad.md` (o en `contexto/`) antes de sembrar. Cinco preguntas:
+Se decide en la ficha y se guarda después de sembrar en `docs/arquitectura/seguridad.md` o su equivalente local.
 
 1. **Qué hay que proteger:** datos personales, documentos, dinero, cuentas, el panel, la reputación del cliente.
 2. **Quién podría atacar:** un visitante anónimo, un usuario registrado que quiere ver lo de otro, un
@@ -42,11 +42,11 @@ Las tres amenazas más graves van a «Decisiones del arquitecto» de la ficha ju
 
 | Control | Dónde | Cómo se verifica |
 |---|---|---|
-| Gancho de commit que bloquea secretos y archivos prohibidos (`.env`, llaves, Excel del cliente) | `.githooks/pre-commit` + `git config core.hooksPath .githooks` | `sembrar.py --verificar` y un commit de prueba |
+| Gancho de commit que bloquea secretos y archivos prohibidos (`.env`, llaves, Excel del cliente) | `.githooks/pre-commit` + `git config core.hooksPath .githooks` | `git hook run pre-commit` y prueba con archivos sintéticos |
 | Escaneo de secretos de todo el historial | `seguridad.yml`, trabajo `secretos` (gitleaks) | CI en verde |
 | Vulnerabilidades conocidas en dependencias | `seguridad.yml`, trabajo `dependencias` (OSV-Scanner lee `pnpm-lock`, `pubspec.lock`, `uv.lock`) | CI en verde |
 | Patrones inseguros en el código | `seguridad.yml`, trabajo `analisis` (Semgrep, reglas `p/default`, sin cuenta y sin métricas) | CI en verde |
-| Acciones e imágenes de CI fijadas por SHA o digest, `permissions: contents: read`, `persist-credentials: false` | `.github/workflows/*.yml` | `sembrar.py --verificar` |
+| Acciones e imágenes de CI fijadas por SHA o digest, `permissions: contents: read`, `persist-credentials: false` | `.github/workflows/*.yml` | Verificar referencias con `sembrar.py --verificar` y revisar permisos y credenciales en el YAML |
 | Dependabot semanal con espera de 14 días (las alertas de seguridad no esperan) | `.github/dependabot.yml` | PR de Dependabot |
 | Cuarentena de paquetes recién publicados: 14 días, y bloqueo si un paquete pierde su firma de origen | `pnpm-workspace.yaml` (`minimumReleaseAge`, `trustPolicy`) | `pnpm install` |
 | Scripts de instalación de dependencias bloqueados salvo los aprobados | `allowBuilds` (pnpm 11, con `pnpm approve-builds`) | `pnpm install` |
@@ -218,15 +218,16 @@ misma: autorización, política publicada, mínimo de datos, derechos del titula
 
 Antes de que entre el primer dato real, en este orden:
 
-1. `check` y `seguridad.yml` en verde; `supabase db lint` y el Security Advisor sin avisos.
+1. Comprueba calidad y seguridad. Con Supabase, revisa también `supabase db lint` y el Security Advisor.
 2. Recorrer las secciones 4 a 7 contra lo que se construyó y marcar en `docs/arquitectura/seguridad.md`
    lo que aplica, lo que se hizo y lo que queda pendiente con su porqué.
-3. **Revisión enfocada con la skill `security-audit` en modo guía** (`github.com/cloudflare/security-audit-skill`) (no la auditoría completa de seis
-   fases salvo que el usuario la pida): sobre los flujos de mayor riesgo del modelo de amenazas, como
-   autorización por recurso (Server Actions, RLS, funciones `security definer`), sesión y 2FA, webhooks y
-   pagos, subidas y exportaciones. Lo confirmado se arregla antes de salir; lo que requiere validación
-   contra la plataforma va a pendientes.
-4. Probar la restauración de un respaldo y la rotación de una llave en el ambiente de pruebas.
+3. Revisa cada flujo prioritario desde la entrada hasta el dato protegido. Registra permiso esperado,
+   control efectivo, resultado de la prueba negativa y evidencia sin secretos. Pide una segunda revisión
+   de las decisiones de riesgo alto. Si está disponible, puedes usar
+   [security-audit de Cloudflare](https://github.com/cloudflare/security-audit-skill) con el alcance
+   autorizado. Si una comprobación crítica falla o falta, bloquea la salida y asigna responsable.
+   Repite la prueba al corregir el fallo.
+4. Si corresponde, ensaya restauración y rotación con recursos de pruebas.
 5. Anotar fecha, alcance y resultado en `docs/arquitectura/seguridad.md`.
 
 Se repite (pasos 1, 3 y 5) cuando entra una funcionalidad de la sección 5 que no existía.

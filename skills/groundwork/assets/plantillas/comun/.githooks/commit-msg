@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -eu
+IFS= read -r asunto < "$1" || [[ -n "$asunto" ]]
+asunto=${asunto%$'\r'}
+case "$asunto" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*) exit 0 ;;
+esac
+patron='^(feat|fix|refactor|test|docs|chore|perf|ci)(\([[:alnum:]_-]+\))?!?: [^[:space:]].*$'
+if [[ ! $asunto =~ $patron || $asunto == *. || $asunto == *[[:space:]] ]]; then
+  echo 'Usa tipo(ámbito): descripción sin punto final. Ejemplo: feat(reservas): impedir duplicados (RF-001)' >&2
+  exit 1
+fi

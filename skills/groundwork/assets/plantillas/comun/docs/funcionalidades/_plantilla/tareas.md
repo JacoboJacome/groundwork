@@ -36,4 +36,4 @@
 ## Fase final: Cierre
 
 - [ ] T0XX Actualizar glosario, catálogo de piezas compartidas y `docs/arquitectura/seguridad.md`
-- [ ] T0XX Verificación contra la spec (paso 7 de la guía) y, si aplica, revisión con `security-audit`
+- [ ] T0XX Verificación contra la spec (paso 7 de la guía) y, si aplica, revisión de la sección 9 de la guía de seguridad

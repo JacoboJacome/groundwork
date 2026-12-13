@@ -17,8 +17,7 @@ Se hace **antes de crear cualquier archivo**. Cada respuesta cambia algo concret
 5. **Preguntas como arquitecto** (`arquitecto.md`): en cada pregunta con opciones, la recomendada
    lleva en su descripción el porqué para **este** proyecto, no uno genérico. Si una respuesta choca
    con lo que ya se sabe (una PWA con push en iOS, dinero sin panel con 2FA), lo dices antes de seguir.
-6. Con todo respondido, **escribe la ficha** (formato al final), revísala como arquitecto y pide un
-   «sí» antes de sembrar.
+6. Con lo esencial respondido, presenta la ficha. Respeta la autorización existente y confirma solo decisiones bloqueantes antes de sembrar.
    La ficha es la fuente de los argumentos de `sembrar.py`, del ADR-0001 y del `CLAUDE.md`.
 
 ## A. Identidad (chat, texto libre)
@@ -31,11 +30,22 @@ Se hace **antes de crear cualquier archivo**. Cada respuesta cambia algo concret
 | Fecha de entrega o primer hito, si la hay | Plan por hitos, alcance de la siembra |
 | ¿Hay especificación, maquetas o documentos del cliente? ¿Dónde están? | Se leen antes de sembrar; se citan en CLAUDE.md |
 
+### Alcance verificable
+
+Define el primer resultado que alguien pueda demostrar y quién lo acepta. Separa lo imprescindible
+de lo aplazado. Por cada flujo anota un identificador, un rol, una precondición, una acción, el
+resultado observable y la prueba. Pide el límite real cuando cambie una decisión. Si el plazo
+es fijo y no alcanza, propone qué recortar y qué riesgo queda.
+
+Por ejemplo, para reservas, RF-001 permite a recepción reservar un cupo libre. Si llegan dos
+solicitudes simultáneas por el último cupo, una se acepta y la otra recibe un conflicto.
+Una prueba de integración comprueba que queda una sola reserva. Los pagos pueden quedar fuera del hito.
+
 ## B. Productos y stack (`AskUserQuestion`)
 
 | Pregunta | Opciones | Qué cambia |
 |---|---|---|
-| ¿Qué productos lleva? (multiSelect) | Web app (Next.js) · Landing pública (Astro) · App móvil · Servicio o script (API en Node, Python) | Un solo producto → tipo `web`, `movil` o `script`. Dos o más → **plataforma** en monorepo (ver `stacks.md`) |
+| ¿Qué productos lleva? (multiSelect) | Web app (Next.js) · Landing pública (Astro) · App móvil · Servicio o script (API en Node, Python) | Base `web` para Node, `movil` para Flutter o `script` para Python. Una plataforma combina productos sobre una base (ver `instalacion.md`) |
 | ¿Con qué se hace la app móvil? (si hay app) | Flutter (Recomendado por defecto) · React Native con Expo · Web instalable (PWA) | `apps/mobile`, CI móvil, cómo se comparte la lógica. Recomienda según `arquitecto.md` y di el porqué en la descripción de cada opción |
 | ¿Dónde vive la lógica del servidor? | Supabase: RLS y funciones en el esquema `api` (Recomendado) · API propia en Node (Hono o Fastify) · Servicio en Python (FastAPI) | `supabase/`, `apps/api`, contrato entre productos |
 | ¿Necesita base de datos y cuentas? | Supabase con Auth y RLS (Recomendado) · Solo archivos locales · Sin datos | `supabase/`, pgTAP, flujo de despliegue de la base |
@@ -51,7 +61,7 @@ Se hace **antes de crear cualquier archivo**. Cada respuesta cambia algo concret
 
 Si elige «la última», confirma con `npm view <paquete> time` que tiene dos semanas o más. Cualquier
 versión mayor nueva de una herramienta (TypeScript, ESLint, Flutter) se prueba con `check` antes de
-quedarse; si falla, vuelve a la de la tabla y anótalo en `stacks.md`.
+quedarse; si falla, vuelve a la de la tabla y anótalo en el ADR del proyecto.
 
 ## D. Repositorio y flujo (`AskUserQuestion`)
 
@@ -60,7 +70,11 @@ quedarse; si falla, vuelve a la de la tabla y anótalo en `stacks.md`.
 | ¿Dónde vive el repositorio? | GitHub propio, privado (Recomendado) · GitHub del cliente · Solo local por ahora | Remoto y permisos; no se crea sin su «sí» |
 | ¿Cómo se trabaja con las ramas? | `stage` (pruebas) con push directo y PR a `main` (producción) solo al aprobar (Recomendado si hay cliente) · Solo `main` | Ramas, ambientes de GitHub, despliegue por rama |
 | ¿El contexto del proyecto (plan, ADR, pendientes, apuntes de reunión, documentos del cliente) va en el repo? | No: carpeta local `contexto/` fuera del repo (Recomendado si el repo es del cliente) · Sí, en `docs/` | Dónde se escriben `CLAUDE.md`, ADR y pendientes |
-| ¿Los commits llevan la línea de coautoría de Claude? | No, sin rastro del flujo de trabajo (Recomendado para clientes) · Sí | Mensajes de commit y PR |
+| ¿Los commits llevan la línea de coautoría de Claude? | Según la política del equipo · Sí · No | Mensajes de commit y PR |
+
+Documenta qué trabajos bloquean una integración, quién revisa cambios de permisos o migraciones,
+qué pasa si falla CI y cómo volver al último estado válido. En proyectos locales indica qué
+comandos sustituyen la revisión remota y quién comprueba el resultado.
 
 ## E. Interfaz y marca (`AskUserQuestion`, si hay interfaz)
 
@@ -71,7 +85,7 @@ quedarse; si falla, vuelve a la de la tabla y anótalo en `stacks.md`.
 | Marca | El cliente entrega el manual · La diseñamos nosotros · Por definir | Paquete `marca`, tokens, tipografía |
 | ¿Propuestas de diseño para que el cliente escoja? | Sí, dos demos con selector (Recomendado para landings) · No, una sola dirección | Selector de demos que se borra al escoger |
 
-## F. Datos, dinero y capacidad (`AskUserQuestion`, si hay base)
+## F. Datos, dinero y capacidad (`AskUserQuestion`, si hay datos, servicios o archivos)
 
 | Pregunta | Opciones | Qué cambia |
 |---|---|---|
@@ -98,9 +112,7 @@ pago sin que se haya hablado de verificar el estado con el proveedor, dilo antes
 
 ## Ficha del proyecto
 
-Se muestra completa antes de sembrar y se guarda como `ficha-del-proyecto.md` en la carpeta de contexto:
-en `contexto/` desde el principio si es local, o en `docs/` del repo en el paso 7 (no antes: el paso 1
-exige que la carpeta destino esté vacía al sembrar).
+Presenta la ficha en el chat antes de sembrar. En el paso 7 completa el archivo `ficha-del-proyecto.md` generado en `contexto/` o en `docs/`. Conserva los campos relevantes de este resumen.
 
 ```markdown
 # <Nombre> · ficha del proyecto
@@ -108,7 +120,11 @@ exige que la carpeta destino esté vacía al sembrar).
 - **Qué es:** …
 - **Para quién:** … (firma: …)
 - **Primer hito:** … · **Documentos del cliente:** …
-- **Productos:** … → tipo de siembra: web | movil | script | plataforma
+- **Incluido y excluido del hito** — …
+- **Criterios** — ID, rol, acción, resultado esperado, prueba positiva y de rechazo, responsable
+- **Productos** — … · Base de siembra `web`, `movil` o `script` · Integraciones adicionales …
+- **Arquitectura** — entrada → componentes → almacenamiento → respuesta, fallos y recuperación
+- **Calidad y CI** — comando por producto, eventos, trabajos obligatorios, evidencia y revisión
 - **Datos y cuentas:** … · **Panel:** … · **Datos sensibles:** … · **Dinero:** …
 - **Versiones:** herramientas … · librerías …
 - **Repositorio:** … · **Ramas:** … · **Contexto:** local | docs/ · **Coautoría en commits:** sí | no

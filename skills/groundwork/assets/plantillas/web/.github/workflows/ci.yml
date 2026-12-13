@@ -21,20 +21,37 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm build
+      - name: Instalar Chromium
+        if: hashFiles('apps/web/package.json') != ''
+        run: pnpm --dir apps/web exec playwright install --with-deps chromium
+      - name: Prueba de humo y accesibilidad
+        if: hashFiles('apps/web/package.json') != ''
+        run: pnpm --dir apps/web exec playwright test
 
-  # Descomenta cuando exista supabase/ (paso 5 de la skill de arranque).
-  # base-de-datos:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #       with:
-  #         persist-credentials: false
-  #     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-  #     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-  #       with:
-  #         node-version-file: .nvmrc
-  #         cache: pnpm
-  #     - run: pnpm install --frozen-lockfile
-  #     - run: pnpm exec supabase db start
-  #     - run: pnpm exec supabase test db
-  #     - run: pnpm exec supabase db lint --level warning --fail-on warning
+  base-de-datos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Detectar base local
+        id: base
+        run: echo "activa=${{ hashFiles('supabase/config.toml') != '' }}" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.base.outputs.activa == 'true'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.base.outputs.activa == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.base.outputs.activa == 'true'
+      - run: pnpm exec supabase db start
+        if: steps.base.outputs.activa == 'true'
+      - run: pnpm exec supabase test db
+        if: steps.base.outputs.activa == 'true'
+      - run: pnpm exec supabase db lint --level warning --fail-on warning
+        if: steps.base.outputs.activa == 'true'
+      - run: pnpm exec supabase stop
+        if: always() && steps.base.outputs.activa == 'true'
